@@ -38,7 +38,7 @@
          */
         protected $current_route;
 
-        public function __construct(Route $current_route = null)
+        public function __construct(?Route $current_route = null)
         {
             if ($current_route instanceof Route) {
                 $this->current_route = $current_route;

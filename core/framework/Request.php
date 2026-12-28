@@ -280,7 +280,7 @@
             return $this->getParameter('format', 'html');
         }
 
-        public function offsetExists($offset)
+        public function offsetExists(mixed $offset): bool
         {
             return $this->hasParameter($offset);
         }
@@ -297,12 +297,12 @@
             return array_key_exists($offset, $this->_request_parameters);
         }
 
-        public function offsetGet($offset)
+        public function offsetGet(mixed $offset): mixed
         {
             return $this->getParameter($offset);
         }
 
-        public function offsetSet($offset, $value)
+        public function offsetSet(mixed $offset, mixed $value): void
         {
             $this->setParameter($offset, $value);
         }
@@ -318,7 +318,7 @@
             $this->_request_parameters[$key] = $value;
         }
 
-        public function offsetUnset($offset)
+        public function offsetUnset(mixed $offset): void
         {
             $this->setParameter($offset, null);
         }
@@ -330,18 +330,20 @@
 
         public function getHttpAcceptHeader()
         {
-            $headers = $_SERVER['HTTP_ACCEPT'];
-            return $headers;
+            return $_SERVER['HTTP_ACCEPT'] ?? '';
         }
 
         public function getSortedAcceptHeaders()
         {
-            $accept_header = $this->getHttpAcceptHeader();
+            $accept_header = (string)$this->getHttpAcceptHeader();
+            if (trim($accept_header) === '') {
+                return [];
+            }
             $accepts = explode(',', $accept_header);
             if (count($accepts) > 1) {
                 usort($accepts, function ($a, $b) {
                     $q_a = explode(';', $a);
-                    $q_b = explode(';', $a);
+                    $q_b = explode(';', $b);
 
                     $q_a = (count($q_a) > 1) ? $q_a[1] : 1;
                     $q_b = (count($q_b) > 1) ? $q_b[1] : 1;

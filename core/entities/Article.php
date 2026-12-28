@@ -349,7 +349,7 @@
          *
          * @param Row $row
          */
-        public function _construct(Row $row, string $foreign_key = null): void
+        public function _construct(Row $row, ?string $foreign_key = null): void
         {
             $this->_content = str_replace("\r\n", "\n", $this->_content);
             $this->_old_content = $this->_content;
@@ -1327,7 +1327,7 @@
          *
          * @return Article|null
          */
-        public function copy($include_attachments, $include_comments, $include_child_articles, Article $parent_article = null): ?Article
+        public function copy($include_attachments, $include_comments, $include_child_articles, ?Article $parent_article = null): ?Article
         {
             $article = clone $this;
             if ($parent_article instanceof self) {

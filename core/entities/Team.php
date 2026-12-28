@@ -398,7 +398,7 @@
         /**
          * @param User|null $user
          */
-        public function setTeamLead(User $user = null)
+        public function setTeamLead(?User $user = null)
         {
             $this->_team_lead_user_id = $user;
         }

@@ -54,7 +54,7 @@
          * @param string $path Path to search for the source strings
          * @param null $module The module key or null for core
          */
-        protected function extractAndGenerate(string $path, string $module = null)
+        protected function extractAndGenerate(string $path, ?string $module = null)
         {
 
             $module_name = $module ?? 'core';

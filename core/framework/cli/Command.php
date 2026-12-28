@@ -17,6 +17,7 @@
      * @package pachno
      * @subpackage core
      */
+    #[\AllowDynamicProperties]
     abstract class Command
     {
 

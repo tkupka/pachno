@@ -139,7 +139,7 @@
          */
         protected $_allowed = true;
 
-        public static function loadFixtures(Scope $scope, Group $user_group, Group $admin_group, Group $guest_group = null)
+        public static function loadFixtures(Scope $scope, Group $user_group, Group $admin_group, ?Group $guest_group = null)
         {
             $scope_id = $scope->getID();
 
@@ -166,7 +166,7 @@
             $admin_group->addPermission(self::PERMISSION_MANAGE_SITE_DOCUMENTATION, 'core', $scope_id);
         }
 
-        public function setUser(User $user = null)
+        public function setUser(?User $user = null)
         {
             $this->_user_id = $user;
         }
@@ -181,7 +181,7 @@
             return $this->_b2dbLazyload('_user_id');
         }
 
-        public function setGroup(Group $group = null)
+        public function setGroup(?Group $group = null)
         {
             $this->_group_id = $group;
         }
@@ -196,7 +196,7 @@
             return $this->_b2dbLazyload('_group_id');
         }
 
-        public function setClient(Client $client = null)
+        public function setClient(?Client $client = null)
         {
             $this->_client_id = $client;
         }
@@ -211,7 +211,7 @@
             return $this->_b2dbLazyload('_client_id');
         }
 
-        public function setRole(Role $role = null)
+        public function setRole(?Role $role = null)
         {
             $this->_role_id = $role;
         }
@@ -226,7 +226,7 @@
             return $this->_b2dbLazyload('_role_id');
         }
 
-        public function setTeam(Team $team = null)
+        public function setTeam(?Team $team = null)
         {
             $this->_team_id = $team;
         }

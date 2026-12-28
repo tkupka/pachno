@@ -102,7 +102,6 @@
 
         public function clearPreloadedValues()
         {
-            $this->_preloaded_custom_fields = null;
         }
 
         public function setIssueAffected($issue_id, $edition_id)

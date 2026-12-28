@@ -102,7 +102,6 @@
 
         public function clearPreloadedValues()
         {
-            $this->_preloaded_custom_fields = null;
         }
 
         public function deleteByIssueIDandComponentID($issue_id, $component_id)

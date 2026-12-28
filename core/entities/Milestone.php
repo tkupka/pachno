@@ -173,6 +173,8 @@
          */
         protected $_hours;
 
+        protected $_minutes;
+
         /**
          * Calculated burndown data
          *
@@ -1144,7 +1146,7 @@
             return 'fas';
         }
 
-        protected function _construct(Row $row, string $foreign_key = null): void
+        protected function _construct(Row $row, ?string $foreign_key = null): void
         {
             $this->_reached = ($this->_reacheddate > 0);
         }

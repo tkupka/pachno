@@ -737,7 +737,7 @@
          */
         public function setActivated($val = true)
         {
-            $this->_activated = (boolean)$val;
+            $this->_activated = (bool)$val;
         }
 
         /**
@@ -867,7 +867,7 @@
          *
          * @param Row $row
          */
-        public function _construct(Row $row, string $foreign_key = null): void
+        public function _construct(Row $row, ?string $foreign_key = null): void
         {
             framework\Logging::log("User with id {$this->getID()} set up successfully");
         }
@@ -1874,7 +1874,7 @@
          * @param Project|null $project
          * @return boolean
          */
-        public function canPostComments($comment_type, Project $project = null): bool
+        public function canPostComments($comment_type, ?Project $project = null): bool
         {
             if ($project instanceof Project && $project->isArchived()) {
                 return false;
@@ -1903,7 +1903,7 @@
          * @param Project|null $project
          * @return boolean
          */
-        public function canModerateComments($comment_type, Project $project = null): bool
+        public function canModerateComments($comment_type, ?Project $project = null): bool
         {
             if ($project instanceof Project && $project->isArchived()) {
                 return false;
@@ -1929,7 +1929,7 @@
          * @param Project|null $project
          * @return bool
          */
-        public function canReadArticlesInProject(Project $project = null): bool
+        public function canReadArticlesInProject(?Project $project = null): bool
         {
             if ($project instanceof Project) {
                 return $this->hasPermission(Permission::PERMISSION_PROJECT_ACCESS_DOCUMENTATION, $project->getID());
@@ -1942,7 +1942,7 @@
          * @param Project|null $project
          * @return bool
          */
-        public function canCreateArticlesInProject(Project $project = null): bool
+        public function canCreateArticlesInProject(?Project $project = null): bool
         {
             if ($project instanceof Project) {
                 return $this->hasPermission(Permission::PERMISSION_PROJECT_EDIT_DOCUMENTATION, $project->getID()) || $this->hasPermission(Permission::PERMISSION_PROJECT_EDIT_DOCUMENTATION_OWN, $project->getID());
@@ -1955,7 +1955,7 @@
          * @param Project|null $project
          * @return bool
          */
-        public function canCreateCategoriesInProject(Project $project = null): bool
+        public function canCreateCategoriesInProject(?Project $project = null): bool
         {
             if ($project instanceof Project) {
                 return $this->hasPermission(Permission::PERMISSION_PROJECT_EDIT_DOCUMENTATION, $project->getID());
@@ -1970,7 +1970,7 @@
          * @param Project|null $project
          * @return boolean
          */
-        public function canSeeInternalComments(Project $project = null)
+        public function canSeeInternalComments(?Project $project = null)
         {
             if ($project instanceof Project) {
                 return $this->hasPermission(Permission::PERMISSION_PROJECT_INTERNAL_ACCESS_COMMENTS, $project->getID());
@@ -1985,7 +1985,7 @@
          * @param Project|null $project
          * @return boolean
          */
-        public function canCreatePublicSearches(Project $project = null)
+        public function canCreatePublicSearches(?Project $project = null)
         {
             if (!$project instanceof Project) {
                 return false;

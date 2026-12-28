@@ -141,7 +141,7 @@
             $get_parameters = [];
             foreach ($this->_extra_get_parameters as $parameter => $value) {
                 if ($value !== null && $parameter != 'page' && $parameter != 'page_size') {
-                    $get_parameters[] = "${parameter}=${value}";
+                    $get_parameters[] = "{$parameter}={$value}";
                 }
             }
 

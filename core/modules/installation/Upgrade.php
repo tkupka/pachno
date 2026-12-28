@@ -3,7 +3,6 @@
     namespace pachno\core\modules\installation;
 
     use Exception;
-    use Nadar\PhpComposerReader\ComposerReader;
     use pachno\core\entities\Scope;
     use pachno\core\framework;
     use pachno\core\framework\cli\Command;
@@ -22,7 +21,9 @@
 
         protected $current_version;
 
-        protected function _upgradeFrom1_0_0(framework\Request $request = null): bool
+        protected $upgrade_available = false;
+
+        protected function _upgradeFrom1_0_0(?framework\Request $request = null): bool
         {
             $this->cliEchoUpgradeTable(LivelinkImports::getTable());
             \pachno\core\entities\tables\LivelinkImports::getTable()->upgrade(LivelinkImports::getTable());
@@ -32,7 +33,7 @@
             return true;
         }
 
-        protected function _upgradeFrom1_0_2(framework\Request $request = null): bool
+        protected function _upgradeFrom1_0_2(?framework\Request $request = null): bool
         {
             $this->cliEchoUpgradeTable(Users::getTable());
             \pachno\core\entities\tables\Users::getTable()->upgrade(Users::getTable());
@@ -42,7 +43,7 @@
             return true;
         }
 
-        protected function _upgradeFrom1_0_4(framework\Request $request = null): bool
+        protected function _upgradeFrom1_0_4(?framework\Request $request = null): bool
         {
             $this->cliEchoUpgradeTable(AgileBoards::getTable());
             \pachno\core\entities\tables\AgileBoards::getTable()->upgrade(AgileBoards::getTable());
@@ -52,7 +53,7 @@
             return true;
         }
 
-        protected function _upgradeFrom1_0_5(framework\Request $request = null): bool
+        protected function _upgradeFrom1_0_5(?framework\Request $request = null): bool
         {
             $this->cliEchoUpgradeTable(WorkflowStepTransitions::getTable());
             \pachno\core\entities\tables\WorkflowStepTransitions::getTable()->upgrade(WorkflowStepTransitions::getTable());
@@ -69,7 +70,7 @@
          *
          * @param ?framework\Request $request
          */
-        public function upgrade(framework\Request $request = null): bool
+        public function upgrade(?framework\Request $request = null): bool
         {
             set_time_limit(0);
 
@@ -84,12 +85,6 @@
 
             if (framework\Context::isCLI()) {
                 Command::cli_echo("Gathering information before upgrading...\n\n");
-            }
-
-            $reader = new ComposerReader(PACHNO_PATH . 'composer.json');
-            $repositories = $reader->contentSection('repositories', null);
-            if (count($repositories)) {
-                throw new framework\exceptions\ConfigurationException('Invalid composer.json contents', framework\exceptions\ConfigurationException::UPGRADE_NON_RESET_COMPOSER_JSON);
             }
 
             switch ($this->current_version) {

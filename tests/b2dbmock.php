@@ -87,4 +87,9 @@
             return count($this->saved_objects);
         }
 
+        public function isUsernameAvailable($username)
+        {
+            return true;
+        }
+
     }

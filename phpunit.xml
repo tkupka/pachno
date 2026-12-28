@@ -1,13 +1,29 @@
-<phpunit bootstrap="./tests/bootstrap.php">
-	<testsuites>
-		<testsuite name="Pachno core framework">
-			<directory>./tests/core/framework</directory>
-		</testsuite>
-		<testsuite name="Pachno internal modules">
-			<directory>./tests/core/modules</directory>
-		</testsuite>
-	</testsuites>
-	<logging>
-		<log type="coverage-html" target="./coverage-report" charset="UTF-8" yui="true" highlight="false" lowUpperBound="35" highLowerBound="70"/>
-	</logging>
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="./tests/bootstrap.php"
+         cacheDirectory=".phpunit.cache"
+         colors="true"
+         failOnDeprecation="true"
+         failOnNotice="true"
+         failOnWarning="true"
+         failOnRisky="true"
+         displayDetailsOnTestsThatTriggerDeprecations="true"
+         displayDetailsOnTestsThatTriggerErrors="true"
+         displayDetailsOnTestsThatTriggerNotices="true"
+         displayDetailsOnTestsThatTriggerWarnings="true">
+    <testsuites>
+        <testsuite name="Pachno core framework">
+            <directory>./tests/core/framework</directory>
+        </testsuite>
+        <testsuite name="Pachno internal modules">
+            <directory>./tests/core/modules</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>core</directory>
+            <directory>modules</directory>
+        </include>
+    </source>
 </phpunit>

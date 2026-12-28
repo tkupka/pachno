@@ -402,7 +402,7 @@
                 fputs($handle, $csv);
                 rewind($handle);
                 $i = 0;
-                while (($row = fgetcsv($handle, 1000)) !== false) {
+                while (($row = fgetcsv($handle, 1000, ',', '"', '')) !== false) {
                     if (!$headerrow) {
                         $headerrow = $row;
                     } else {

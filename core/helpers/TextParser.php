@@ -69,6 +69,18 @@
 
         protected $text = null;
 
+        protected $namespace = null;
+
+        protected $stop = false;
+
+        protected $stop_all = false;
+
+        protected $list_level = 0;
+
+        protected $list_level_types = [];
+
+        protected $deflist = false;
+
         /**
          * Setup the parser object
          *

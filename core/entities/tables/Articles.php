@@ -65,7 +65,7 @@
          *
          * @return Article[]
          */
-        public function getSidebarArticles($is_category, Project $project = null): array
+        public function getSidebarArticles($is_category, ?Project $project = null): array
         {
             $query = $this->getQuery();
             $query->where(self::SCOPE, framework\Context::getScope()->getID());
@@ -96,7 +96,7 @@
          *
          * @return Article[]
          */
-        public function findArticles($filter, Project $project = null, Article $current_article = null, $limit = null): array
+        public function findArticles($filter, ?Project $project = null, ?Article $current_article = null, $limit = null): array
         {
             $query = $this->getQuery();
             $query->where(self::SCOPE, framework\Context::getScope()->getID());
@@ -158,7 +158,7 @@
          *
          * @return Article[]
          */
-        public function getArticles(Project $project = null): array
+        public function getArticles(?Project $project = null): array
         {
             $query = $this->getQuery();
             if ($project instanceof Project && $project->getScope() instanceof Scope) {
@@ -193,7 +193,7 @@
          * @return Article[]
          * @throws Exception
          */
-        public function getLegacyArticles(Project $project = null, Scope $scope = null, $check_access = true): array
+        public function getLegacyArticles(?Project $project = null, ?Scope $scope = null, $check_access = true): array
         {
             $query = $this->getQuery();
             if ($project instanceof Project && $project->getScope() instanceof Scope) {
@@ -504,7 +504,7 @@
             return $this->select($query);
         }
 
-        public function getDeadEndArticles(Project $project = null)
+        public function getDeadEndArticles(?Project $project = null)
         {
             $names = ArticleLinks::getTable()->getUniqueArticleNames();
 
@@ -545,7 +545,7 @@
             return $this->select($query);
         }
 
-        public function getUnlinkedArticles(Project $project = null)
+        public function getUnlinkedArticles(?Project $project = null)
         {
             $names = ArticleLinks::getTable()->getUniqueLinkedArticleNames();
 
@@ -567,7 +567,7 @@
             return $this->select($query);
         }
 
-        public function getUncategorizedArticles(Project $project = null)
+        public function getUncategorizedArticles(?Project $project = null)
         {
             $query = $this->getQuery();
             if ($project instanceof Project) {
@@ -588,7 +588,7 @@
             return $this->select($query);
         }
 
-        public function getUncategorizedCategories(Project $project = null)
+        public function getUncategorizedCategories(?Project $project = null)
         {
             $query = $this->getQuery();
             if ($project instanceof Project) {
@@ -607,7 +607,7 @@
             return $this->select($query);
         }
 
-        public function getAllArticlesSpecial(Project $project = null)
+        public function getAllArticlesSpecial(?Project $project = null)
         {
             $query = $this->getQuery();
             if ($project instanceof Project) {
@@ -627,12 +627,12 @@
             return $this->select($query);
         }
 
-        public function getAllCategories(Project $project = null)
+        public function getAllCategories(?Project $project = null)
         {
             return $this->_getAllInNamespace('Category', $project);
         }
 
-        protected function _getAllInNamespace($namespace, Project $project = null)
+        protected function _getAllInNamespace($namespace, ?Project $project = null)
         {
             $query = $this->getQuery();
             if ($project instanceof Project) {
@@ -651,7 +651,7 @@
             return $this->select($query);
         }
 
-        public function getAllTemplates(Project $project = null)
+        public function getAllTemplates(?Project $project = null)
         {
             return $this->_getAllInNamespace('Template', $project);
         }

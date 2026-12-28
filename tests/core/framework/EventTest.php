@@ -2,12 +2,18 @@
 
     namespace pachno\core\framework;
 
+    use PHPUnit\Framework\Attributes\Depends;
+
     if (!class_exists('\\pachno\\core\\framework\\Context')) require PACHNO_CORE_PATH . 'framework/Context.php';
     if (!class_exists('\\pachno\\core\\framework\\Event')) require PACHNO_CORE_PATH . 'framework/Event.php';
     if (!class_exists('\\pachno\\core\\framework\\Logging')) require PACHNO_CORE_PATH . 'framework/Logging.php';
 
-    class EventTest extends \PHPUnit_Framework_TestCase
+    class EventTest extends \PHPUnit\Framework\TestCase
     {
+
+        protected bool $wastriggered = false;
+
+        protected array $wasprocessed = [];
 
         /**
          * @covers \pachno\core\framework\Event::__construct
@@ -24,8 +30,8 @@
 
         /**
          * @covers \pachno\core\framework\Event::getIdentifier
-         * @depends testCreateNew
          */
+        #[Depends('testCreateNew')]
         public function testGetIdentifier(\pachno\core\framework\Event $event)
         {
             $this->assertEquals('identifier', $event->getIdentifier());
@@ -33,8 +39,8 @@
 
         /**
          * @covers \pachno\core\framework\Event::getModule
-         * @depends testCreateNew
          */
+        #[Depends('testCreateNew')]
         public function testGetModule(\pachno\core\framework\Event $event)
         {
             $this->assertEquals('modulename', $event->getModule());
@@ -42,8 +48,8 @@
 
         /**
          * @covers \pachno\core\framework\Event::getSubject
-         * @depends testCreateNew
          */
+        #[Depends('testCreateNew')]
         public function testGetSubject(\pachno\core\framework\Event $event)
         {
             $this->assertEquals('subject', $event->getSubject());
@@ -52,8 +58,8 @@
         /**
          * @covers \pachno\core\framework\Event::getParameters
          * @covers \pachno\core\framework\Event::getParameter
-         * @depends testCreateNew
          */
+        #[Depends('testCreateNew')]
         public function testParameters(\pachno\core\framework\Event $event)
         {
             $this->assertArrayHasKey('param1', $event->getParameters());
@@ -67,8 +73,8 @@
          * @covers \pachno\core\framework\Event::addToReturnList
          * @covers \pachno\core\framework\Event::setReturnValue
          * @covers \pachno\core\framework\Event::getReturnValue
-         * @depends testCreateNew
          */
+        #[Depends('testCreateNew')]
         public function testReturnListAndReturnValue(\pachno\core\framework\Event $event)
         {
             $this->assertArrayHasKey(0, $event->getReturnList());
@@ -89,8 +95,8 @@
         /**
          * @covers \pachno\core\framework\Event::setProcessed
          * @covers \pachno\core\framework\Event::isProcessed
-         * @depends testCreateNew
          */
+        #[Depends('testCreateNew')]
         public function testProcessEvent(\pachno\core\framework\Event $event)
         {
             $event->setProcessed(true);
@@ -128,8 +134,8 @@
          * @covers \pachno\core\framework\Event::listen
          * @covers \pachno\core\framework\Event::isAnyoneListening
          * @covers \pachno\core\framework\Event::clearListeners
-         * @depends testCreateNew
          */
+        #[Depends('testCreateNew')]
         public function testListening(\pachno\core\framework\Event $event)
         {
             \pachno\core\framework\Event::listen('modulename', 'identifier', array($this, 'listenerCallback'));
@@ -150,8 +156,8 @@
          * @covers \pachno\core\framework\Event::listen
          * @covers \pachno\core\framework\Event::trigger
          * @covers \pachno\core\framework\Event::triggerUntilProcessed
-         * @depends testListening
          */
+        #[Depends('testListening')]
         public function testTriggeringAndProcessing(\pachno\core\framework\Event $event)
         {
             $this->wastriggered = false;
@@ -159,7 +165,7 @@
             \pachno\core\framework\Event::listen('modulename', 'identifier', array($this, 'listenerCallback'));
 
             $event->trigger();
-            $this->assertAttributeEquals(true, 'wastriggered', $this);
+            $this->assertTrue($this->wastriggered);
 
             \pachno\core\framework\Event::clearListeners('modulename', 'identifier');
             \pachno\core\framework\Event::listen('modulename', 'identifier', array($this, 'listenerCallbackNonProcessingFirst'));
@@ -169,10 +175,10 @@
             $this->wasprocessed = array();
             $event->triggerUntilProcessed();
 
-            $this->assertAttributeNotEmpty('wasprocessed', $this);
-            $this->assertAttributeContains(1, 'wasprocessed', $this);
-            $this->assertAttributeContains(2, 'wasprocessed', $this);
-            $this->assertAttributeNotContains(3, 'wasprocessed', $this);
+            $this->assertNotEmpty($this->wasprocessed);
+            $this->assertContains(1, $this->wasprocessed);
+            $this->assertContains(2, $this->wasprocessed);
+            $this->assertNotContains(3, $this->wasprocessed);
         }
 
     }

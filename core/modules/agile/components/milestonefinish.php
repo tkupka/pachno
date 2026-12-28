@@ -54,7 +54,7 @@
                                 <?php for ($cc = 1;$cc <= 12;$cc++): ?>
                                     <input type="radio" class="fancy-checkbox" name="milestone_finish_reached_month" id="milestone_finish_reached_month_<?= $milestone->getID(); ?>_<?= $cc; ?>" value="<?= $cc; ?>" <?php if ($milestone->getReachedMonth() == $cc || (!$milestone->hasReachedDate() && $cc == date('m'))) echo 'checked'; ?>>
                                     <label for="milestone_finish_reached_month_<?= $milestone->getID(); ?>_<?= $cc; ?>" class="list-item">
-                                        <span class="name value"><?= strftime('%B', mktime(0, 0, 0, $cc, 1)); ?></span>
+                                        <span class="name value"><?= date('F', mktime(0, 0, 0, $cc, 1)); ?></span>
                                     </label>
                                 <?php endfor; ?>
                             </div>

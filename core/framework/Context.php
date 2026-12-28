@@ -473,10 +473,15 @@
 
         public static function errorHandler($code, $error, $file, $line)
         {
-            // Do not run the handler for suppressed errors. Normally this should be
-            // only commands where supression is done via the @ operator.
-            if (error_reporting() === 0) {
+            // Do not run the handler for suppressed errors. In PHP 8 the @ operator
+            // does not set error_reporting() to zero, so check the error bit instead.
+            if (!(error_reporting() & $code)) {
                 return false;
+            }
+
+            if ($code === E_DEPRECATED || $code === E_USER_DEPRECATED) {
+                error_log(sprintf('PHP Deprecated: %s in %s on line %d', $error, $file, $line));
+                return true;
             }
 
             if (self::isDebugMode())
@@ -1559,10 +1564,10 @@
             // Set up error and exception handling
             set_exception_handler([self::class, 'exceptionHandler']);
             set_error_handler([self::class, 'errorHandler']);
-            error_reporting(E_ALL | E_NOTICE | E_STRICT);
+            error_reporting(E_ALL);
 
-            if (PHP_VERSION_ID < 70400)
-                die('This software requires PHP 7.4.0 or newer. Please upgrade to a newer version of php to use Pachno.');
+            if (PHP_VERSION_ID < 80500)
+                die('This software requires PHP 8.5.0 or newer. Please upgrade to a newer version of php to use Pachno.');
 
             gc_enable();
             date_default_timezone_set('UTC');
@@ -1606,7 +1611,7 @@
 
                 // The time the script was loaded
                 $starttime = explode(' ', microtime());
-                define('NOW', (integer)$starttime[1]);
+                define('NOW', (int)$starttime[1]);
 
                 // Set the start time
                 self::setLoadStart($starttime[1] + $starttime[0]);
@@ -2030,7 +2035,7 @@
          *
          * @return User
          */
-        public static function loadUser(User $user = null)
+        public static function loadUser(?User $user = null)
         {
             try {
                 self::$_user = ($user) ?? User::identify(self::getRequest(), self::getCurrentControllerObject(), true);

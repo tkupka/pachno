@@ -68,6 +68,8 @@
          */
         protected $_hostnames = null;
 
+        protected $_hostname = '';
+
         protected $_is_secure = false;
 
         protected $_used_storage = null;
@@ -239,7 +241,7 @@
             return $this->_administrator;
         }
 
-        public function _construct(Row $row, string $foreign_key = null): void
+        public function _construct(Row $row, ?string $foreign_key = null): void
         {
             if (framework\Context::isCLI()) {
                 $this->_hostname = php_uname('n');

@@ -95,7 +95,6 @@
             if (function_exists('finfo_open')) {
                 $finfo = finfo_open(FILEINFO_MIME_TYPE); // return mime type ala mimetype extension
                 $content_type = finfo_file($finfo, $filename);
-                finfo_close($finfo);
             } elseif (function_exists('mime_content_type')) {
                 $content_type = mime_content_type($filename);
             }

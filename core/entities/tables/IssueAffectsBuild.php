@@ -103,7 +103,6 @@
 
         public function clearPreloadedValues()
         {
-            $this->_preloaded_custom_fields = null;
         }
 
         public function deleteByBuildID($build_id)

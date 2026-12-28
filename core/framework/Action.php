@@ -311,7 +311,7 @@
          *
          * @return TextOutput
          */
-        public function renderText(string $text = '', string $content_type = null): TextOutput
+        public function renderText(string $text = '', ?string $content_type = null): TextOutput
         {
             return new TextOutput($text, $content_type);
         }

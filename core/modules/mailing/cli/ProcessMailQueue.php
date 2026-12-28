@@ -53,12 +53,10 @@
             if ($this->getProvidedArgument('test', 'no') == 'no') {
                 if (count($messages) > 0) {
                     $processed_messages = [];
-                    $failed_messages = 0;
                     try {
                         foreach ($messages as $message_id => $message) {
-                            $result = $mailing->getMailer()->send($message);
+                            $mailing->mail($message);
                             $processed_messages[] = $message_id;
-                            if (!$result) $failed_messages++;
                         }
                     } catch (Exception $e) {
                         throw $e;
@@ -67,11 +65,7 @@
                     if (count($processed_messages)) {
                         MailQueueTable::getTable()->deleteProcessedMessages($processed_messages);
                         $this->cliEcho("Emails successfully processed: ");
-                        $this->cliEcho(count($messages) . "\n", 'green', 'bold');
-                        if ($failed_messages > 0) {
-                            $this->cliEcho("Emails processed with error(s): ");
-                            $this->cliEcho($failed_messages . "\n", 'red', 'bold');
-                        }
+                        $this->cliEcho(count($processed_messages) . "\n", 'green', 'bold');
                     }
                 }
             } else {
