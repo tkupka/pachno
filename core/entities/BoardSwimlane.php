@@ -238,7 +238,7 @@
             return $this->_milestone;
         }
 
-        public function setMilestone(Milestone $milestone = null)
+        public function setMilestone(?Milestone $milestone = null)
         {
             $this->_milestone = $milestone;
         }

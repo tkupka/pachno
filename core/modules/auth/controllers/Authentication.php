@@ -307,10 +307,8 @@
             foreach ($chain as $n => $number) {
                 $pic = imagecreatefrompng(PACHNO_PATH . DS . 'themes' . DS . framework\Settings::getThemeName() . DS . 'images' . DS . 'numbers' . DS . "{$number}.png");
                 imagecopymerge($captcha, $pic, $size[0] * $n, 0, 0, 0, imagesx($pic), imagesy($pic), 100);
-                imagedestroy($pic);
             }
             imagepng($captcha);
-            imagedestroy($captcha);
 
             return true;
         }

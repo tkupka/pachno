@@ -200,7 +200,7 @@
             return $filters;
         }
 
-        public static function createFilter($key, $options = [], SavedSearch $search = null)
+        public static function createFilter($key, $options = [], ?SavedSearch $search = null)
         {
             if (isset($options['o'])) $options['operator'] = $options['o'];
             if (isset($options['v'])) $options['value'] = (is_array($options['v'])) ? implode(',', $options['v']) : $options['v'];
@@ -558,7 +558,7 @@
          * <p>
          * The return value will be casted to boolean if non-boolean was returned.
          */
-        public function offsetExists($offset)
+        public function offsetExists(mixed $offset): bool
         {
             return in_array($offset, ['operator', 'o', 'value', 'v', 'key', 'filter', 'filter_key']);
         }
@@ -574,7 +574,7 @@
          *
          * @return mixed Can return all value types.
          */
-        public function offsetGet($offset)
+        public function offsetGet(mixed $offset): mixed
         {
             switch ($offset) {
                 case 'operator':
@@ -604,7 +604,7 @@
          *
          * @return void
          */
-        public function offsetSet($offset, $value)
+        public function offsetSet(mixed $offset, mixed $value): void
         {
             switch ($offset) {
                 case 'operator':
@@ -629,7 +629,7 @@
          *
          * @return void
          */
-        public function offsetUnset($offset)
+        public function offsetUnset(mixed $offset): void
         {
             // TODO: Implement offsetUnset() method.
         }

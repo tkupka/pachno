@@ -119,10 +119,10 @@
             foreach ($this->getAliasColumns() as $column) $sql_selects[] = $column . ' AS ' . str_replace('.', '_', $column);
 
             $sql .= join(', ', $sql_selects);
-            $sql .= ", (CASE WHEN {$notification_type_col} = '{$notification_type_issue_updated_col}' THEN 1 ELSE {$id_col} END) as {$this->b2db_alias}_custom_group_by";
+            $sql .= ", (CASE WHEN {$notification_type_col} = '{$notification_type_issue_updated_col}' THEN 1 ELSE {$id_col} END) as {$this->getB2dbAlias()}_custom_group_by";
             $sql .= ' FROM ' . Core::getTablePrefix() . $this->getB2DBName() . ' ' . $this->getB2DBAlias();
             $sql .= " WHERE {$user_id_col} = {$user_id} AND {$triggered_by_user_id_col} != {$user_id}";
-            $sql .= " GROUP BY {$this->b2db_alias}_custom_group_by, {$created_at_col} DIV {$seconds}, {$triggered_by_user_id_col}";
+            $sql .= " GROUP BY {$this->getB2dbAlias()}_custom_group_by, {$created_at_col} DIV {$seconds}, {$triggered_by_user_id_col}";
             $sql .= " ORDER BY {$id_col} DESC";
 
             $query = new RawQuery($sql);

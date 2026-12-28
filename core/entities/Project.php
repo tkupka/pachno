@@ -2496,7 +2496,7 @@
             return $this->_b2dbLazyLoad('_large_icon');
         }
 
-        public function setIcon(File $icon = null)
+        public function setIcon(?File $icon = null)
         {
             $this->_large_icon = $icon;
         }

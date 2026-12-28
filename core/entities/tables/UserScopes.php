@@ -158,7 +158,7 @@
             $query->where(self::SCOPE, $scope_id);
             $row = $this->rawSelectOne($query);
 
-            $value = ($row) ? (boolean)$row->get(self::CONFIRMED) : false;
+            $value = ($row) ? (bool)$row->get(self::CONFIRMED) : false;
             $this->_scope_confirmed_cache[$scope_id][$user_id] = $value;
 
             return $value;
@@ -171,7 +171,7 @@
             $query->where(self::SCOPE, $scope_id);
             $row = $this->rawSelectOne($query);
 
-            return ($row) ? ['confirmed' => (boolean)$row->get(self::CONFIRMED), 'group_id' => $row->get(self::GROUP_ID)] : null;
+            return ($row) ? ['confirmed' => (bool)$row->get(self::CONFIRMED), 'group_id' => $row->get(self::GROUP_ID)] : null;
         }
 
         public function getScopeDetailsByUser($user_id)
@@ -183,7 +183,7 @@
 
             if ($res = $this->rawSelect($query)) {
                 while ($row = $res->getNextRow()) {
-                    $scope_details[$row->get(self::SCOPE)] = ['confirmed' => (boolean)$row->get(self::CONFIRMED), 'group_id' => $row->get(self::GROUP_ID), 'internal_id' => $row->get(self::ID)];
+                    $scope_details[$row->get(self::SCOPE)] = ['confirmed' => (bool)$row->get(self::CONFIRMED), 'group_id' => $row->get(self::GROUP_ID), 'internal_id' => $row->get(self::ID)];
                 }
             }
             if (count($scope_details)) {

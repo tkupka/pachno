@@ -341,7 +341,7 @@
         /**
          * @param User|null $user
          */
-        public function setExternalContact(User $user = null)
+        public function setExternalContact(?User $user = null)
         {
             $this->_external_contact_user_id = $user;
         }
@@ -351,7 +351,7 @@
             return $this->_b2dbLazyLoad('_internal_contact_user_id');
         }
 
-        public function setInternalContact(User $user = null)
+        public function setInternalContact(?User $user = null)
         {
             $this->_internal_contact_user_id = $user;
         }

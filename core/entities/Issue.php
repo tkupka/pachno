@@ -754,7 +754,7 @@
                 try {
                     if (!$project instanceof Project) return null;
                     if ($project->usePrefix()) return null;
-                    $found_issue = tables\Issues::getTable()->getByProjectIDAndIssueNo($project->getID(), (integer)$issue_no);
+                    $found_issue = tables\Issues::getTable()->getByProjectIDAndIssueNo($project->getID(), (int)$issue_no);
                 } catch (Exception $e) {
                     throw $e;
                 }
@@ -805,7 +805,7 @@
          *
          * @return boolean
          */
-        public function hasAccess(User $target_user = null): bool
+        public function hasAccess(?User $target_user = null): bool
         {
             Logging::log('checking access to issue ' . $this->getFormattedIssueNo());
             $i_id = $this->getID();
@@ -1282,7 +1282,7 @@
          *
          * @param Row $row
          */
-        public function _construct(Row $row, string $foreign_key = null): void
+        public function _construct(Row $row, ?string $foreign_key = null): void
         {
             $this->_initializeCustomfields();
             $this->_num_user_comments = tables\Comments::getTable()->getPreloadedCommentCount(Comment::TYPE_ISSUE, $this->_id);

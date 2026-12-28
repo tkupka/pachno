@@ -107,7 +107,7 @@
          * @return null|Milestone
          * @throws Exception
          */
-        protected function _saveMilestoneDetails(Request $request, Milestone $milestone = null)
+        protected function _saveMilestoneDetails(Request $request, ?Milestone $milestone = null)
         {
             if (!$request['name'])
                 throw new Exception($this->getI18n()->__('You must provide a valid milestone name'));

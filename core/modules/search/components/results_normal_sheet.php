@@ -8,7 +8,7 @@ $headers = array(__("Project"), __("Issue type"), __("Issue number"), __("Issue 
     }
 
     foreach ($headers as $index => $header) {
-        $sheet->setCellValueByColumnAndRow($index, 1, $header);
+        $sheet->setCellValue([$index + 1, 1], $header);
     }
 
     if ($search_object->getNumberOfIssues()) {
@@ -81,28 +81,28 @@ $headers = array(__("Project"), __("Issue type"), __("Issue number"), __("Issue 
 
             unset($temp);
 
-            $sheet->setCellValueByColumnAndRow(0, $cc, $issue->getProject()->getName());
-            $sheet->setCellValueByColumnAndRow(1, $cc, $issue->getIssueType()->getName());
-            $sheet->setCellValueByColumnAndRow(2, $cc, $issue->getFormattedIssueNo());
-            $sheet->setCellValueByColumnAndRow(3, $cc, $issue->getRawTitle());
-            $sheet->setCellValueByColumnAndRow(4, $cc, $issue->getDescription());
-            $sheet->setCellValueByColumnAndRow(5, $cc, $issue->getReproductionSteps());
-            $sheet->setCellValueByColumnAndRow(6, $cc, $posted_by);
-            $sheet->setCellValueByColumnAndRow(7, $cc, $assignee);
-            $sheet->setCellValueByColumnAndRow(8, $cc, $status);
-            $sheet->setCellValueByColumnAndRow(9, $cc, $category);
-            $sheet->setCellValueByColumnAndRow(10, $cc, $priority);
-            $sheet->setCellValueByColumnAndRow(11, $cc, $reproducability);
-            $sheet->setCellValueByColumnAndRow(12, $cc, $severity);
-            $sheet->setCellValueByColumnAndRow(13, $cc, $resolution);
-            $sheet->setCellValueByColumnAndRow(14, $cc, $milestone);
-            $sheet->setCellValueByColumnAndRow(15, $cc, \pachno\core\framework\Context::getI18n()->formatTime($issue->getPosted(), 21));
-            $sheet->setCellValueByColumnAndRow(16, $cc, \pachno\core\framework\Context::getI18n()->formatTime($issue->getLastUpdatedTime(), 21));
-            $sheet->setCellValueByColumnAndRow(17, $cc, $issue->getPercentCompleted() . '%');
-            $sheet->setCellValueByColumnAndRow(18, $cc, (!$issue->hasEstimatedTime()) ? '-' : \pachno\core\entities\Issue::getFormattedTime($issue->getEstimatedTime()));
-            $sheet->setCellValueByColumnAndRow(19, $cc, (!$issue->hasSpentTime()) ? '-' : \pachno\core\entities\Issue::getFormattedTime($issue->getSpentTime(true, true)));
-            $sheet->setCellValueByColumnAndRow(20, $cc, $issue->getUserpain());
-            $sheet->setCellValueByColumnAndRow(21, $cc, $issue->getVotes());
+            $sheet->setCellValue([0 + 1, $cc], $issue->getProject()->getName());
+            $sheet->setCellValue([1 + 1, $cc], $issue->getIssueType()->getName());
+            $sheet->setCellValue([2 + 1, $cc], $issue->getFormattedIssueNo());
+            $sheet->setCellValue([3 + 1, $cc], $issue->getRawTitle());
+            $sheet->setCellValue([4 + 1, $cc], $issue->getDescription());
+            $sheet->setCellValue([5 + 1, $cc], $issue->getReproductionSteps());
+            $sheet->setCellValue([6 + 1, $cc], $posted_by);
+            $sheet->setCellValue([7 + 1, $cc], $assignee);
+            $sheet->setCellValue([8 + 1, $cc], $status);
+            $sheet->setCellValue([9 + 1, $cc], $category);
+            $sheet->setCellValue([10 + 1, $cc], $priority);
+            $sheet->setCellValue([11 + 1, $cc], $reproducability);
+            $sheet->setCellValue([12 + 1, $cc], $severity);
+            $sheet->setCellValue([13 + 1, $cc], $resolution);
+            $sheet->setCellValue([14 + 1, $cc], $milestone);
+            $sheet->setCellValue([15 + 1, $cc], \pachno\core\framework\Context::getI18n()->formatTime($issue->getPosted(), 21));
+            $sheet->setCellValue([16 + 1, $cc], \pachno\core\framework\Context::getI18n()->formatTime($issue->getLastUpdatedTime(), 21));
+            $sheet->setCellValue([17 + 1, $cc], $issue->getPercentCompleted() . '%');
+            $sheet->setCellValue([18 + 1, $cc], (!$issue->hasEstimatedTime()) ? '-' : \pachno\core\entities\Issue::getFormattedTime($issue->getEstimatedTime()));
+            $sheet->setCellValue([19 + 1, $cc], (!$issue->hasSpentTime()) ? '-' : \pachno\core\entities\Issue::getFormattedTime($issue->getSpentTime(true, true)));
+            $sheet->setCellValue([20 + 1, $cc], $issue->getUserpain());
+            $sheet->setCellValue([21 + 1, $cc], $issue->getVotes());
             $start_column = 22;
             foreach ($custom_columns as $column) {
                 $value = $issue->getCustomField($column->getKey());
@@ -133,7 +133,7 @@ $headers = array(__("Project"), __("Issue type"), __("Issue number"), __("Issue 
                     default:
                         break;
                 }
-                $sheet->setCellValueByColumnAndRow($start_column, $cc, $value);
+                $sheet->setCellValue([$start_column + 1, $cc], $value);
                 $start_column++;
             }
 

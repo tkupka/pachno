@@ -306,7 +306,7 @@
          * @param integer $scope_id
          * @throws \Exception
          */
-        protected function migrateArticles($articles, Project $project = null, $scope_id = 0)
+        protected function migrateArticles($articles, ?Project $project = null, $scope_id = 0)
         {
             $project_id = ($project instanceof Project) ? $project->getID() : 0;
             $cc = 1;

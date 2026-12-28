@@ -118,7 +118,7 @@
             $this->_latest_commit_id = $commit;
         }
 
-        public function getCommits(Commit $from_commit = null, $limit = 40)
+        public function getCommits(?Commit $from_commit = null, $limit = 40)
         {
             if (!$from_commit instanceof Commit) {
                 $from_commit = $this->getLatestCommit();

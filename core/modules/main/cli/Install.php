@@ -23,6 +23,8 @@
     class Install extends Command
     {
 
+        protected $_b2db_config_file = null;
+
         protected $connect_mode = false;
 
         public function do_execute()

@@ -2,8 +2,6 @@
 
     namespace pachno\core\modules\main\controllers;
 
-    use Assetic\Asset\AssetCollection;
-    use Assetic\Asset\FileAsset;
     use Exception;
     use pachno\core\framework;
 
@@ -72,7 +70,6 @@
                 }
                 $fileinfo = finfo_open(FILEINFO_MIME_TYPE);
                 $mimetype = finfo_file($fileinfo, $asset);
-                finfo_close($fileinfo);
                 $this->getResponse()->setContentType($mimetype);
             } else {
                 throw new Exception('The expected theme Asset type is not supported.');
@@ -86,14 +83,14 @@
                 $this->return304();
             }
 
-            $fileAsset = new AssetCollection([
-                new FileAsset($asset, [], $basepath)
-            ]);
-            $fileAsset->load();
+            $content = file_get_contents($asset);
+            if ($content === false) {
+                throw new Exception('Could not read the requested asset: ' . $asset);
+            }
 
             // Do not decorate the asset with the theme's header/footer
             $this->getResponse()->setDecoration(framework\Response::DECORATE_NONE);
 
-            return $this->renderText($fileAsset->dump(), $mimetype);
+            return $this->renderText($content, $mimetype);
         }
     }

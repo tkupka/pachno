@@ -20,19 +20,19 @@
             return $this->_property_list;
         }
         
-        public function offsetUnset($offset)
+        public function offsetUnset(mixed $offset): void
         {
             if (array_key_exists($offset, $this->_property_list)) {
                 unset($this->_property_list[$offset]);
             }
         }
         
-        public function offsetSet($offset, $value)
+        public function offsetSet(mixed $offset, mixed $value): void
         {
             $this->__set($offset, $value);
         }
         
-        public function offsetGet($offset)
+        public function offsetGet(mixed $offset): mixed
         {
             return $this->__get($offset);
         }
@@ -57,7 +57,7 @@
             return array_key_exists($key, $this->_property_list);
         }
         
-        public function offsetExists($offset)
+        public function offsetExists(mixed $offset): bool
         {
             return $this->__isset($offset);
         }

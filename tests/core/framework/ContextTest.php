@@ -6,12 +6,12 @@
     if (!class_exists('\\pachno\\core\\framework\\Settings')) require PACHNO_CORE_PATH . 'framework/Settings.php';
     if (!class_exists('\\pachno\\core\\framework\\exceptions\\ConfigurationException')) require PACHNO_CORE_PATH . 'framework/exceptions/ConfigurationException.php';
 
-    class ContextTest extends \PHPUnit_Framework_TestCase
+    class ContextTest extends \PHPUnit\Framework\TestCase
     {
 
         protected static $installed_file_exists = false;
 
-        public static function setUpBeforeClass()
+        public static function setUpBeforeClass(): void
         {
             $installed_file = PACHNO_PATH . 'installed';
 
@@ -19,30 +19,22 @@
             rename($installed_file, $installed_file . '.tmp');
         }
 
-        /**
-         * @covers \pachno\core\framework\Context::checkInstallMode
-         *
-         * @expectedException \pachno\core\framework\exceptions\ConfigurationException
-         * @expectedExceptionCode \pachno\core\framework\exceptions\ConfigurationException::NO_VERSION_INFO
-         */
-        public function testInstallModeThrowsExceptionWhenNoVersionInfoPresent()
+        public function testInstallModeThrowsExceptionWhenNoVersionInfoPresent(): void
         {
             $installed_file = PACHNO_PATH . 'installed';
 
+            $this->expectException(\pachno\core\framework\exceptions\ConfigurationException::class);
+            $this->expectExceptionCode(\pachno\core\framework\exceptions\ConfigurationException::NO_VERSION_INFO);
             file_put_contents($installed_file, "");
             \pachno\core\framework\Context::checkInstallMode();
         }
 
-        /**
-         * @covers \pachno\core\framework\Context::checkInstallMode
-         *
-         * @expectedException \pachno\core\framework\exceptions\ConfigurationException
-         * @expectedExceptionCode \pachno\core\framework\exceptions\ConfigurationException::UPGRADE_REQUIRED
-         */
-        public function testInstallModeThrowsExceptionWhenIncorrectVersion()
+        public function testInstallModeThrowsExceptionWhenIncorrectVersion(): void
         {
             $installed_file = PACHNO_PATH . 'installed';
 
+            $this->expectException(\pachno\core\framework\exceptions\ConfigurationException::class);
+            $this->expectExceptionCode(\pachno\core\framework\exceptions\ConfigurationException::UPGRADE_REQUIRED);
             file_put_contents($installed_file, "1.0, installed today");
             \pachno\core\framework\Context::checkInstallMode();
         }
@@ -51,7 +43,7 @@
          * @covers \pachno\core\framework\Context::isInstallmode
          * @covers \pachno\core\framework\Context::checkInstallMode
          */
-        public function testInstallMode()
+        public function testInstallMode(): void
         {
             $installed_file = PACHNO_PATH . 'installed';
 
@@ -64,7 +56,7 @@
             $this->assertFalse(\pachno\core\framework\Context::isInstallmode());
         }
 
-        public static function tearDownAfterClass()
+        public static function tearDownAfterClass(): void
         {
             $installed_file = PACHNO_PATH . 'installed';
             

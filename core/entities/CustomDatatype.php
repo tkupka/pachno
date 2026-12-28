@@ -118,7 +118,7 @@
          *
          * @param B2DBrow $row [optional] A B2DBrow to use
          */
-        public function _construct(Row $row, string $foreign_key = null): void
+        public function _construct(Row $row, ?string $foreign_key = null): void
         {
             $this->_description = $this->_description ?: $this->_name;
         }

@@ -55,7 +55,7 @@
             return framework\Context::getScope()->getID();
         }
 
-        public function selectById($id, Query $query = null, $join = 'all'): ?Saveable
+        public function selectById($id, ?Query $query = null, $join = 'all'): ?Saveable
         {
             $query = ($query instanceof Query) ? $query : $this->getQuery();
             $query->where(static::SCOPE, $this->getCurrentScopeID());

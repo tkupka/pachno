@@ -25,6 +25,8 @@
 
         use Commentable;
 
+        protected $_new_subscribers = [];
+
         /**
          * Commit log.
          * @var string
@@ -588,7 +590,7 @@
             }
         }
 
-        protected function _construct(Row $row, string $foreign_key = null): void
+        protected function _construct(Row $row, ?string $foreign_key = null): void
         {
             parent::_construct($row, $foreign_key);
             $this->_num_comments = tables\Comments::getTable()->getPreloadedCommentCount(Comment::TYPE_COMMIT, $this->_id);

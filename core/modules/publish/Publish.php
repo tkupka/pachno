@@ -132,7 +132,7 @@
             return preg_replace('/(?<=[a-z])(?=[A-Z])/', ' ', $camelcased);
         }
 
-        public function getLatestArticles(Project $project = null)
+        public function getLatestArticles(?Project $project = null)
         {
             return Articles::getTable()->getArticles($project);
         }

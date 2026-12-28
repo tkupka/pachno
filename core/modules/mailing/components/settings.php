@@ -127,7 +127,7 @@
                 </div>
                 <div class="form-row">
                     <div class="helper-text">
-                        <span><?php echo __('For outgoing emails Pachno uses the %swiftmailer library, which supports several different mail transports. Please see the %swiftmailer_configuration for more information.', array('%swiftmailer_configuration' => '<a href="http://swiftmailer.org/docs/sending.html#transport-types" target="_blank">'.__('Swiftmailer configuration').'</a>', '%swiftmailer' => '<a href="http://swiftmailer.org/docs/sending.html#transport-types" target="_blank">Swiftmailer</a>')); ?></span>
+                        <span><?php echo __('For outgoing emails Pachno uses the %symfony_mailer library, which supports several different mail transports. Please see the %symfony_mailer_configuration for more information.', array('%symfony_mailer_configuration' => '<a href="https://symfony.com/doc/current/mailer.html" target="_blank">'.__('Symfony Mailer documentation').'</a>', '%symfony_mailer' => '<a href="https://symfony.com/doc/current/mailer.html" target="_blank">Symfony Mailer</a>')); ?></span>
                     </div>
                 </div>
                 <div class="form <?php if ($module->getMailerType() != Mailing::MAIL_TYPE_SENDMAIL) echo 'hidden'; ?>" id="mailer_config_<?= Mailing::MAIL_TYPE_SENDMAIL; ?>">
@@ -137,7 +137,7 @@
                     </div>
                     <div class="form-row">
                         <div class="helper-text">
-                            <span><?php echo __('Please see the %swiftmailer_configuration for more information about the sendmail transport.', array('%swiftmailer_configuration' => '<a href="http://swiftmailer.org/docs/sending.html#the-sendmail-transport" target="_blank">'.__('Swiftmailer configuration').'</a>', '%swiftmailer' => '<a href="http://swiftmailer.org/docs/sending.html#transport-types" target="_blank">Swiftmailer</a>')); ?></span>
+                            <span><?php echo __('Please see the %symfony_mailer_configuration for more information about the sendmail transport.', array('%symfony_mailer_configuration' => '<a href="https://symfony.com/doc/current/mailer.html" target="_blank">'.__('Symfony Mailer documentation').'</a>', '%symfony_mailer' => '<a href="https://symfony.com/doc/current/mailer.html" target="_blank">Symfony Mailer</a>')); ?></span>
                         </div>
                     </div>
                 </div>

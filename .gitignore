@@ -3,6 +3,7 @@ vendor/
 cache/*
 core/config/b2db.yml
 public/.htaccess
+public/images/
 installed
 files/*
 modules/*
@@ -19,3 +20,8 @@ pachno.log
 .eslintrc.js
 *-VBoxSVC-*.log
 /composer.phar
+/.buildpath
+/.project
+.phpunit.cache/
+.settings/
+themes/oxygen/css/theme.min.css

@@ -60,7 +60,7 @@
                 throw new Exception("Cannot read from scope " . $this->getProvidedArgument('scope_id'));
             }
 
-            $this->cliEcho("Reading project list from scope {$from_scope->getID()} (" . join($from_scope->getHostnames(), ',') . ")\n");
+            $this->cliEcho("Reading project list from scope {$from_scope->getID()} (" . join(',', $from_scope->getHostnames()) . ")\n");
             $this->from_scope = $from_scope->getID();
 
             $projects = $this->_getProjects();
@@ -133,16 +133,16 @@
                 } else {
                     $this->cliEcho(" from ", 'green');
                     if ($verbose) {
-                        $this->cliEcho(join($from_scope->getHostnames(), ',') . " [{$from_scope->getID()}]", 'white', 'bold');
+                        $this->cliEcho(join(',', $from_scope->getHostnames()) . " [{$from_scope->getID()}]", 'white', 'bold');
                     } else {
-                        $this->cliEcho(join($from_scope->getHostnames(), ','), 'white', 'bold');
+                        $this->cliEcho(join(',', $from_scope->getHostnames()), 'white', 'bold');
                     }
                 }
                 $this->cliEcho(" to ", 'green');
                 if ($verbose) {
-                    $this->cliEcho(join($to_scope->getHostnames(), ',') . " [{$to_scope->getID()}]", 'white', 'bold');
+                    $this->cliEcho(join(',', $to_scope->getHostnames()) . " [{$to_scope->getID()}]", 'white', 'bold');
                 } else {
-                    $this->cliEcho(join($to_scope->getHostnames(), ','), 'white', 'bold');
+                    $this->cliEcho(join(',', $to_scope->getHostnames()), 'white', 'bold');
                 }
                 $this->cliEcho("\n");
                 $this->cliEcho("\n");

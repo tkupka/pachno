@@ -11,6 +11,7 @@
      * @package pachno
      * @subpackage mvc
      */
+    #[\AllowDynamicProperties]
     abstract class CoreModule implements interfaces\ModuleInterface
     {
 

@@ -2,5 +2,5 @@ core:
     debug: false
     log_file: ~
     minified_assets: true
-    base_pachno_url: "https://pach.no"
+    base_pachno_url: "http://pachno.local"
     pachno_ssl_verify: false

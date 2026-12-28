@@ -411,7 +411,7 @@
                         $target = tables\Groups::getTable()->selectById($gid);
                     }
                     if ($target instanceof Identifiable) {
-                        $permissions[] = ['target' => $target, 'allowed' => (boolean)$row->get(self::ALLOWED), 'user_id' => $row->get(self::USER_ID), 'team_id' => $row->get(self::TEAM_ID), 'group_id' => $row->get(self::GROUP_ID)];
+                        $permissions[] = ['target' => $target, 'allowed' => (bool)$row->get(self::ALLOWED), 'user_id' => $row->get(self::USER_ID), 'team_id' => $row->get(self::TEAM_ID), 'group_id' => $row->get(self::GROUP_ID)];
                     }
                 }
             }

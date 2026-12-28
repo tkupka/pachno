@@ -606,7 +606,7 @@
          *
          * @return BoardSwimlane[]
          */
-        public function getMilestoneSwimlanes(Milestone $milestone = null)
+        public function getMilestoneSwimlanes(?Milestone $milestone = null)
         {
             $swimlanes = [];
 
@@ -801,7 +801,7 @@
             return $json;
         }
 
-        public function toMilestoneJSON(Milestone $milestone = null, $column_id = null)
+        public function toMilestoneJSON(?Milestone $milestone = null, $column_id = null)
         {
             $json = [
                 'milestone' => ($milestone instanceof Milestone) ? $milestone->toJSON() : [],
@@ -815,7 +815,7 @@
             return $json;
         }
 
-        public function toBacklogJSON(Milestone $milestone = null, $column_id = null)
+        public function toBacklogJSON(?Milestone $milestone = null, $column_id = null)
         {
             $json = [
                 'id' => 0,

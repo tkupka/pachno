@@ -1,5 +1,5 @@
 # Installation
-Pachno is written in PHP and js for evergreen browsers. Running Pachno requires a server with php 7.4 (or newer), and a web server such as
+Pachno is written in PHP and js for evergreen browsers. Running Pachno requires a server with PHP 8.5 (or newer), and a web server such as
 Apache, nginx, IIS, Wamp or similar with url rewriting configured. For specific example installation instructions, see:
 * [Apache](examples/apache.md)
 * [nginx](examples/nginx.md)

@@ -24,11 +24,12 @@
     use pachno\core\framework\Event;
     use pachno\core\framework\Settings as FrameworkSettings;
     use pachno\core\modules\mailing\upgrade_32\PachnoIncomingEmailAccountTable;
-    use Swift_Mailer;
-    use Swift_MailTransport;
-    use Swift_Message;
-    use Swift_SendmailTransport;
-    use Swift_SmtpTransport;
+    use Symfony\Component\Mailer\Mailer;
+    use Symfony\Component\Mailer\Transport\SendmailTransport;
+    use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
+    use Symfony\Component\Mailer\Transport\Smtp\Stream\SocketStream;
+    use Symfony\Component\Mime\Address;
+    use Symfony\Component\Mime\Email;
 
     /**
      * @Table(name="\pachno\core\entities\tables\Modules")
@@ -342,9 +343,9 @@
                     $i18n->setLanguage($language);
                     $body_parts = $this->getEmailTemplates($template, $parameters);
                     $translated_subject = $i18n->__($subject, $subject_parameters);
-                    $message = $this->getSwiftMessage(html_entity_decode($translated_subject, ENT_NOQUOTES, $i18n->getCharset()), $body_parts[0], $body_parts[1]);
+                    $message = $this->getMailMessage(html_entity_decode($translated_subject, ENT_NOQUOTES, $i18n->getCharset()), $body_parts[0], $body_parts[1]);
                     foreach ($users as $user) {
-                        $message->addTo($user->getEmail(), $user->getName());
+                        $message->addTo(new Address($user->getEmail(), $user->getName()));
                     }
                     $messages[] = $message;
                     framework\Context::getI18n()->setLanguage($current_language);
@@ -401,21 +402,19 @@ EOT;
         }
 
         /**
-         * Gets a configured Swift_Message object
+         * Gets a configured Email object
          *
          * @param string $subject
          * @param string $message_plain
          * @param string $message_html
          */
-        public function getSwiftMessage($subject, $message_plain, $message_html)
+        public function getMailMessage($subject, $message_plain, $message_html)
         {
-            $message = new Swift_Message();
-            $message->setSubject($subject);
-            $message->setFrom([$this->getEmailFromAddress() => $this->getEmailFromName()]);
-            $message->setBody($message_plain);
-            $message->addPart($message_html, 'text/html');
-
-            return $message;
+            return (new Email())
+                ->subject($subject)
+                ->from(new Address($this->getEmailFromAddress(), $this->getEmailFromName()))
+                ->text($message_plain)
+                ->html($message_html);
         }
 
         public function getEmailFromAddress()
@@ -428,7 +427,7 @@ EOT;
             return $this->getSetting('from_name');
         }
 
-        public function sendMail(Swift_Message $email)
+        public function sendMail(Email $email)
         {
             if (!$this->isOutgoingNotificationsEnabled()) {
                 return;
@@ -450,38 +449,53 @@ EOT;
             return (bool)$this->getSetting('use_queue');
         }
 
-        public function mail(Swift_Message $message)
+        public function mail(Email $message)
         {
-            $mailer = $this->getMailer();
+            $this->getMailer()->send($message);
 
-            return $mailer->send($message);
+            return true;
         }
 
         /**
          * Retrieve the instantiated and configured mailer object
          *
-         * @return Swift_Mailer
+         * @return Mailer
          */
         public function getMailer()
         {
             if ($this->mailer === null) {
                 switch ($this->getMailerType()) {
                     case self::MAIL_TYPE_SMTP:
-                        $transport = new Swift_SmtpTransport($this->getSmtpHost(), $this->getSmtpPort());
+                        $encryption = $this->getSmtpEncryption();
+                        $transport = new EsmtpTransport(
+                            (string)$this->getSmtpHost(),
+                            (int)$this->getSmtpPort(),
+                            $encryption === 'ssl'
+                        );
                         if ($this->getSmtpUsername()) {
                             $transport->setUsername($this->getSmtpUsername());
                             $transport->setPassword($this->getSmtpPassword());
                         }
-                        if ($this->getSmtpTimeout()) $transport->setTimeout($this->getSmtpTimeout());
-                        if (in_array($this->getSmtpEncryption(), ['ssl', 'tls'])) $transport->setEncryption($this->getSmtpEncryption());
+                        if ($encryption === 'tls') {
+                            $transport->setAutoTls(true);
+                            $transport->setRequireTls(true);
+                        } else {
+                            $transport->setAutoTls(false);
+                        }
+                        if ($this->getSmtpTimeout()) {
+                            $stream = $transport->getStream();
+                            if ($stream instanceof SocketStream) {
+                                $stream->setTimeout((float)$this->getSmtpTimeout());
+                            }
+                        }
                         break;
                     case self::MAIL_TYPE_SENDMAIL:
                     case self::MAIL_TYPE_PHP:
                     default:
                         $command = $this->getSendmailCommand();
-                        $transport = new Swift_SendmailTransport($command);
+                        $transport = new SendmailTransport($command);
                 }
-                $mailer = new Swift_Mailer($transport);
+                $mailer = new Mailer($transport);
                 $this->mailer = $mailer;
             }
 
@@ -595,7 +609,7 @@ EOT;
 
             $subject = framework\Context::getI18n()->__('Test email');
             $body_parts = $this->getEmailTemplates('testemail');
-            $message = $this->getSwiftMessage($subject, $body_parts[0], $body_parts[1]);
+            $message = $this->getMailMessage($subject, $body_parts[0], $body_parts[1]);
             $message->addTo($email_address);
 
             return $this->sendMail($message);
@@ -628,13 +642,13 @@ EOT;
             }
         }
 
-        protected function _addProjectEmailAddress(Swift_Message $message, Project $project = null)
+        protected function _addProjectEmailAddress(Email $message, ?Project $project = null)
         {
             if ($project instanceof Project) {
                 $address = $this->getSetting(self::SETTING_PROJECT_FROM_ADDRESS . $project->getID());
                 $name = $this->getSetting(self::SETTING_PROJECT_FROM_NAME . $project->getID());
                 if ($address != '') {
-                    $message->setFrom($address, $name);
+                    $message->from(new Address($address, (string)$name));
                 }
             }
         }
@@ -666,7 +680,7 @@ EOT;
             }
         }
 
-        protected function _getArticleRelatedUsers(Article $article, User $triggered_by_user = null)
+        protected function _getArticleRelatedUsers(Article $article, ?User $triggered_by_user = null)
         {
             $u_id = ($triggered_by_user instanceof User) ? $triggered_by_user->getID() : $triggered_by_user;
             $subscribers = $article->getSubscribers();
@@ -696,7 +710,7 @@ EOT;
             return $users;
         }
 
-        protected function _getCommitRelatedUsers(Commit $commit, User $triggered_by_user = null)
+        protected function _getCommitRelatedUsers(Commit $commit, ?User $triggered_by_user = null)
         {
             $u_id = ($triggered_by_user instanceof User) ? $triggered_by_user->getID() : $triggered_by_user;
             $subscribers = $commit->getSubscribers();
@@ -1086,15 +1100,13 @@ EOT;
             }
 
             if ($structure->type == 1) /* multipart */ {
-                while (list($index, $sub_structure) = each($structure->parts)) {
-                    if ($part_number) {
-                        $prefix = $part_number . '.';
-                    }
+                foreach ($structure->parts as $index => $sub_structure) {
+                    $prefix = ($part_number) ? $part_number . '.' : '';
                     $data = $this->getMailPart($stream, $msg_number, $mime_type, $sub_structure, $prefix . ($index + 1));
                     if ($data) {
                         return $data;
                     }
-                } // END OF WHILE
+                } // END OF FOREACH
             } // END OF MULTIPART
 
             return false;

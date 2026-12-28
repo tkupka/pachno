@@ -116,7 +116,7 @@
          *
          * @return Module The module after it is installed
          */
-        public static function installModule(string $module_name, Scope $scope = null): framework\interfaces\ModuleInterface
+        public static function installModule(string $module_name, ?Scope $scope = null): framework\interfaces\ModuleInterface
         {
             $scope_id = ($scope) ? $scope->getID() : framework\Context::getScope()->getID();
             if (!framework\Context::getScope() instanceof Scope) throw new Exception('No scope??');
@@ -221,7 +221,7 @@
         /**
          * Class constructor
          */
-        final public function _construct(Row $row, string $foreign_key = null): void
+        final public function _construct(Row $row, ?string $foreign_key = null): void
         {
             if ($this->_version != $row->get(tables\Modules::VERSION)) {
                 throw new Exception('This module must be upgraded to the latest version');

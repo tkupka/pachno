@@ -96,7 +96,7 @@
             // Bail-out if we locate more than one user, something is wrong with
             // either module settings, or LDAP structure itself.
             elseif (count($ldap_user_info) > 1) {
-                framework\Logging::log("More than one user in LDAP directory has username '${username}'. Please verify integrity and structure of your LDAP installation.",
+                framework\Logging::log("More than one user in LDAP directory has username '{$username}'. Please verify integrity and structure of your LDAP installation.",
                     'ldap', framework\Logging::LEVEL_FATAL);
                 throw new Exception(framework\Context::geti18n()->__('This user was found multiple times in the directory, please contact your administrator'));
             }

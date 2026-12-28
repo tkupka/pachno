@@ -270,6 +270,62 @@
         }
 
         /**
+         * Format a timestamp using a legacy strftime-compatible format string.
+         */
+        protected function formatDate(string $format, int $timestamp): string
+        {
+            $tokens = [
+                '%%' => '%',
+                '%a' => 'D',
+                '%A' => 'l',
+                '%b' => 'M',
+                '%B' => 'F',
+                '%c' => 'D M j H:i:s Y',
+                '%d' => 'd',
+                '%D' => 'm/d/y',
+                '%e' => 'j',
+                '%F' => 'Y-m-d',
+                '%G' => 'G',
+                '%H' => 'H',
+                '%i' => 'i',
+                '%I' => 'h',
+                '%j' => 'z',
+                '%m' => 'm',
+                '%M' => 'i',
+                '%p' => 'A',
+                '%r' => 'h:i:s A',
+                '%R' => 'H:i',
+                '%S' => 's',
+                '%T' => 'H:i:s',
+                '%U' => 'W',
+                '%w' => 'w',
+                '%W' => 'W',
+                '%x' => 'm/d/y',
+                '%X' => 'H:i:s',
+                '%y' => 'y',
+                '%Y' => 'Y',
+                '%z' => 'O',
+                '%Z' => 'T',
+            ];
+            $date_format = '';
+            $length = strlen($format);
+            for ($i = 0; $i < $length; $i++) {
+                if ($format[$i] === '%' && $i + 1 < $length) {
+                    $token = substr($format, $i, 2);
+                    if (isset($tokens[$token])) {
+                        $date_format .= $tokens[$token];
+                        $i++;
+                        continue;
+                    }
+                }
+                $character = $format[$i];
+                $date_format .= ctype_alpha($character) ? '\\' . $character : $character;
+            }
+
+            return date($date_format, $timestamp);
+        }
+
+        /**
          * Returns a formatted string of the given timestamp
          *
          * @param integer $tstamp the timestamp to format
@@ -290,37 +346,37 @@
 
             switch ($format) {
                 case 1:
-                    $tstring = strftime($this->getDateTimeFormat(1), $tstamp);
+                    $tstring = $this->formatDate($this->getDateTimeFormat(1), $tstamp);
                     break;
                 case 2:
-                    $tstring = strftime($this->getDateTimeFormat(2), $tstamp);
+                    $tstring = $this->formatDate($this->getDateTimeFormat(2), $tstamp);
                     break;
                 case 3:
-                    $tstring = strftime($this->getDateTimeFormat(3), $tstamp);
+                    $tstring = $this->formatDate($this->getDateTimeFormat(3), $tstamp);
                     break;
                 case 4:
-                    $tstring = strftime($this->getDateTimeFormat(4), $tstamp);
+                    $tstring = $this->formatDate($this->getDateTimeFormat(4), $tstamp);
                     break;
                 case 5:
-                    $tstring = strftime($this->getDateTimeFormat(5), $tstamp);
+                    $tstring = $this->formatDate($this->getDateTimeFormat(5), $tstamp);
                     break;
                 case 6:
-                    $tstring = strftime($this->getDateTimeFormat(6), $tstamp);
+                    $tstring = $this->formatDate($this->getDateTimeFormat(6), $tstamp);
                     break;
                 case 7:
-                    $tstring = strftime($this->getDateTimeFormat(7), $tstamp);
+                    $tstring = $this->formatDate($this->getDateTimeFormat(7), $tstamp);
                     break;
                 case 8:
-                    $tstring = strftime($this->getDateTimeFormat(8), $tstamp);
+                    $tstring = $this->formatDate($this->getDateTimeFormat(8), $tstamp);
                     break;
                 case 9:
-                    $tstring = strftime($this->getDateTimeFormat(9), $tstamp);
+                    $tstring = $this->formatDate($this->getDateTimeFormat(9), $tstamp);
                     break;
                 case 10:
-                    $tstring = strftime($this->getDateTimeFormat(10), $tstamp);
+                    $tstring = $this->formatDate($this->getDateTimeFormat(10), $tstamp);
                     break;
                 case 11:
-                    $tstring = strftime($this->getDateTimeFormat(9), $tstamp);
+                    $tstring = $this->formatDate($this->getDateTimeFormat(9), $tstamp);
                     break;
                 case 12:
                     $tstring = '';
@@ -332,9 +388,9 @@
                     } elseif ($days == 1) {
                         $tstring .= $this->__('Tomorrow');
                     } else {
-                        $tstring .= strftime($this->getDateTimeFormat(15), $tstamp);
+                        $tstring .= $this->formatDate($this->getDateTimeFormat(15), $tstamp);
                     }
-                    $tstring .= ' ' . strftime($this->getDateTimeFormat(14), $tstamp);
+                    $tstring .= ' ' . $this->formatDate($this->getDateTimeFormat(14), $tstamp);
                     break;
                 case 13:
                     $tstring = '';
@@ -346,9 +402,9 @@
                     } elseif ($days == 1) {
                         $tstring .= $this->__('Tomorrow') . ', ';
                     } else {
-                        $tstring .= strftime($this->getDateTimeFormat(12) . ', ', $tstamp);
+                        $tstring .= $this->formatDate($this->getDateTimeFormat(12) . ', ', $tstamp);
                     }
-                    $tstring .= strftime($this->getDateTimeFormat(14), $tstamp);
+                    $tstring .= $this->formatDate($this->getDateTimeFormat(14), $tstamp);
                     break;
                 case 14:
                     $tstring = '';
@@ -360,43 +416,43 @@
                     } elseif ($days == 1) {
                         $tstring .= $this->__('Tomorrow');
                     } else {
-                        $tstring .= strftime($this->getDateTimeFormat(15), $tstamp);
+                        $tstring .= $this->formatDate($this->getDateTimeFormat(15), $tstamp);
                     }
                     break;
                 case 15:
-                    $tstring = strftime($this->getDateTimeFormat(11), $tstamp);
+                    $tstring = $this->formatDate($this->getDateTimeFormat(11), $tstamp);
                     break;
                 case 16:
-                    $tstring = strftime($this->getDateTimeFormat(12), $tstamp);
+                    $tstring = $this->formatDate($this->getDateTimeFormat(12), $tstamp);
                     break;
                 case 17:
-                    $tstring = strftime($this->getDateTimeFormat(13), $tstamp);
+                    $tstring = $this->formatDate($this->getDateTimeFormat(13), $tstamp);
                     break;
                 case 18:
-                    $tstring = strftime($this->getDateTimeFormat(16), $tstamp);
+                    $tstring = $this->formatDate($this->getDateTimeFormat(16), $tstamp);
                     break;
                 case 19:
-                    $tstring = strftime($this->getDateTimeFormat(14), $tstamp);
+                    $tstring = $this->formatDate($this->getDateTimeFormat(14), $tstamp);
                     break;
                 case 20:
                     $tstring = '';
                     $days = self::day_delta($tstamp, $tzoffset);
                     if ($days == 0) {
-                        $tstring .= $this->__('Today') . ' (' . strftime('%H:%M', $tstamp) . ')';
+                        $tstring .= $this->__('Today') . ' (' . $this->formatDate('%H:%M', $tstamp) . ')';
                     } elseif ($days == -1) {
-                        $tstring .= $this->__('Yesterday') . ' (' . strftime('%H:%M', $tstamp) . ')';
+                        $tstring .= $this->__('Yesterday') . ' (' . $this->formatDate('%H:%M', $tstamp) . ')';
                     } elseif ($days == 1) {
-                        $tstring .= $this->__('Tomorrow') . ' (' . strftime('%H:%M', $tstamp) . ')';
+                        $tstring .= $this->__('Tomorrow') . ' (' . $this->formatDate('%H:%M', $tstamp) . ')';
                     } else {
-                        $tstring .= strftime($this->getDateTimeFormat(15), $tstamp);
+                        $tstring .= $this->formatDate($this->getDateTimeFormat(15), $tstamp);
                     }
                     break;
                 case 21:
-                    $tstring = strftime('%a, %d %b %Y %H:%M:%S ', $tstamp);
+                    $tstring = $this->formatDate('%a, %d %b %Y %H:%M:%S ', $tstamp);
 
                     return ($tstring);
                 case 22:
-                    $tstring = strftime($this->getDateTimeFormat(15), $tstamp);
+                    $tstring = $this->formatDate($this->getDateTimeFormat(15), $tstamp);
                     break;
                 case 23:
                     $tstring = '';
@@ -408,30 +464,30 @@
                     } elseif ($days == 1) {
                         $tstring .= $this->__('Tomorrow');
                     } else {
-                        $tstring .= strftime($this->getDateTimeFormat(15), $tstamp);
+                        $tstring .= $this->formatDate($this->getDateTimeFormat(15), $tstamp);
                     }
                     break;
                 case 24:
-                    $tstring = strftime($this->getDateTimeFormat(18), $tstamp);
+                    $tstring = $this->formatDate($this->getDateTimeFormat(18), $tstamp);
                     break;
                 case 25:
                     $tstring = '';
                     $days = self::day_delta($tstamp, $tzoffset);
                     if ($days == 0) {
-                        $tstring .= $this->__('Today') . ' (' . strftime('%H:%M', $tstamp) . ')';
+                        $tstring .= $this->__('Today') . ' (' . $this->formatDate('%H:%M', $tstamp) . ')';
                     } elseif ($days == -1) {
-                        $tstring .= $this->__('Yesterday') . ' (' . strftime('%H:%M', $tstamp) . ')';
+                        $tstring .= $this->__('Yesterday') . ' (' . $this->formatDate('%H:%M', $tstamp) . ')';
                     } elseif ($days == 1) {
-                        $tstring .= $this->__('Tomorrow') . ' (' . strftime('%H:%M', $tstamp) . ')';
+                        $tstring .= $this->__('Tomorrow') . ' (' . $this->formatDate('%H:%M', $tstamp) . ')';
                     } else {
-                        $tstring .= strftime($this->getDateTimeFormat(10), $tstamp);
+                        $tstring .= $this->formatDate($this->getDateTimeFormat(10), $tstamp);
                     }
                     break;
                 default:
                     return $tstamp;
             }
 
-            return utf8_encode($tstring);
+            return $tstring;
         }
 
         public static function getTimezoneOffset($skipusertimestamp = false)
@@ -513,8 +569,8 @@
                 case 17 : // Thu, 30 December 2010 14:45:45 GMT
                     $format = '%a, %d %b %Y %H:%M:%S GMT';
                     break;
-                case 18 : // Thu, 30 December 2010 14:45:45 GMT
-                    $format = '%Y-%M-%D';
+                case 18 : // 2010-12-30
+                    $format = '%Y-%m-%d';
                     break;
                 default : // local server setting
                     $format = '%c';
@@ -534,7 +590,7 @@
         public function decodeUTF8($str, $htmlentities = false)
         {
             if ($this->isUTF8($str) && !mb_stristr($this->getCharset(), 'UTF-8')) {
-                $str = utf8_decode($str);
+                $str = mb_convert_encoding($str, $this->getCharset(), 'UTF-8');
             }
 
             if ($htmlentities) {
@@ -580,7 +636,7 @@
             }
 
             if (!$this->isUTF8($str) && !mb_stristr($this->getCharset(), 'UTF-8')) {
-                $str = utf8_encode($str);
+                $str = mb_convert_encoding($str, 'UTF-8', $this->getCharset());
             }
 
             return $str;
