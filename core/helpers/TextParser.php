@@ -90,7 +90,7 @@
          */
         public function __construct($text, $use_toc = false, $toc_base_id = null)
         {
-            $this->text = str_replace("\r\n", "\n", $text);
+            $this->text = str_replace("\r\n", "\n", (string)$text);
             $this->use_toc = $use_toc;
             $this->toc_base_id = $toc_base_id;
 
@@ -411,6 +411,7 @@
          */
         public static function parseText($text, $toc = false, $article_id = null, $options = [], $syntax = Settings::SYNTAX_MW)
         {
+            $text = (string)$text;
             switch ($syntax) {
                 default:
                 case Settings::SYNTAX_PT:

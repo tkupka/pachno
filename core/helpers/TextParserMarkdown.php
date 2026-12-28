@@ -28,6 +28,7 @@
 
         public function transform($text)
         {
+            $text = (string)$text;
             $text = preg_replace_callback(TextParser::getIssueRegex(), [$this, '_parse_issuelink'], $text);
             $text = $this->text($text);
             $text = preg_replace_callback(TextParser::getMentionsRegex(), [$this, '_parse_mention'], $text);
