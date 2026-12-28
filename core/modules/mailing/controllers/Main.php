@@ -170,9 +170,6 @@
                 try {
                     $account = new IncomingEmailAccount($account_id);
                     try {
-                        if (!function_exists('imap_open')) {
-                            throw new Exception($this->getI18n()->__('The php imap extension is not installed'));
-                        }
                         $this->getModule()->processIncomingEmailAccount($account);
                     } catch (Exception $e) {
                         $this->getResponse()->setHttpStatus(400);

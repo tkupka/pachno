@@ -92,12 +92,6 @@
          */
         public const NOTIFY_NOT_WHEN_ACTIVE = 'notify_not_when_active';
 
-        public const MAIL_ENCODING_BASE64 = 3;
-
-        public const MAIL_ENCODING_QUOTED = 4;
-
-        public const MAIL_ENCODING_UTF7 = 0;
-
         public const SETTING_PROJECT_FROM_ADDRESS = 'project_from_address_';
 
         public const SETTING_PROJECT_FROM_NAME = 'project_from_name_';
@@ -1081,96 +1075,6 @@ EOT;
             $this->saveSetting('enable_outgoing_notifications', $enabled);
         }
 
-        function getMailPart($stream, $msg_number, $mime_type, $structure, $part_number = false)
-        {
-            if ($mime_type == $this->getMailMimeType($structure)) {
-                if (!$part_number) {
-                    $part_number = "1";
-                }
-                $text = imap_fetchbody($stream, $msg_number, $part_number);
-                if ($structure->encoding == self::MAIL_ENCODING_BASE64) {
-                    $ret_val = imap_base64($text);
-                } elseif ($structure->encoding == self::MAIL_ENCODING_QUOTED) {
-                    $ret_val = imap_qprint($text);
-                } else {
-                    $ret_val = $text;
-                }
-
-                return $ret_val;
-            }
-
-            if ($structure->type == 1) /* multipart */ {
-                foreach ($structure->parts as $index => $sub_structure) {
-                    $prefix = ($part_number) ? $part_number . '.' : '';
-                    $data = $this->getMailPart($stream, $msg_number, $mime_type, $sub_structure, $prefix . ($index + 1));
-                    if ($data) {
-                        return $data;
-                    }
-                } // END OF FOREACH
-            } // END OF MULTIPART
-
-            return false;
-        }
-
-        function getMailMimeType($structure)
-        {
-            $primary_mime_type = ["TEXT", "MULTIPART", "MESSAGE", "APPLICATION", "AUDIO", "IMAGE", "VIDEO", "OTHER"];
-            if ($structure->subtype) {
-                $type = $primary_mime_type[(int)$structure->type] . '/' . $structure->subtype;
-            } else {
-                $type = "TEXT/PLAIN";
-            }
-
-            return $type;
-        }
-
-        function getMailAttachments($structure, $connection, $message_number)
-        {
-            $attachments = [];
-            if (isset($structure->parts) && count($structure->parts)) {
-                for ($i = 0; $i < count($structure->parts); $i++) {
-                    $attachments[$i] = [
-                        'is_attachment' => false,
-                        'filename' => '',
-                        'name' => '',
-                        'mimetype' => '',
-                        'attachment' => ''];
-
-                    if ($structure->parts[$i]->ifdparameters) {
-                        foreach ($structure->parts[$i]->dparameters as $object) {
-                            if (strtolower($object->attribute) == 'filename') {
-                                $attachments[$i]['is_attachment'] = true;
-                                $attachments[$i]['filename'] = $object->value;
-                            }
-                        }
-                    }
-
-                    if ($structure->parts[$i]->ifparameters) {
-                        foreach ($structure->parts[$i]->parameters as $object) {
-                            if (strtolower($object->attribute) == 'name') {
-                                $attachments[$i]['is_attachment'] = true;
-                                $attachments[$i]['name'] = $object->value;
-                            }
-                        }
-                    }
-
-                    if ($attachments[$i]['is_attachment']) {
-                        $attachments[$i]['attachment'] = imap_fetchbody($connection, $message_number, $i + 1);
-                        if ($structure->parts[$i]->encoding == 3) { // 3 = BASE64
-                            $attachments[$i]['attachment'] = base64_decode($attachments[$i]['attachment']);
-                        } elseif ($structure->parts[$i]->encoding == 4) { // 4 = QUOTED-PRINTABLE
-                            $attachments[$i]['attachment'] = quoted_printable_decode($attachments[$i]['attachment']);
-                        }
-                        $attachments[$i]['mimetype'] = $structure->parts[$i]->type . "/" . $structure->parts[$i]->subtype;
-                    } else {
-                        unset($attachments[$i]);
-                    }
-                } // for($i = 0; $i < count($structure->parts); $i++)
-            } // if(isset($structure->parts) && count($structure->parts))
-
-            return $attachments;
-        }
-
         public function getIncomingEmailAccounts()
         {
             return IncomingEmailAccount::getAll();
@@ -1181,14 +1085,14 @@ EOT;
             return IncomingEmailAccount::getAllByProjectID($project->getID());
         }
 
-        public function processIncomingEmailAccount(IncomingEmailAccount $account)
+        public function processIncomingEmailAccount(IncomingEmailAccount $account, $limit = null)
         {
             $count = 0;
-            if ($emails = $account->getUnprocessedEmails()) {
+            if ($emails = $account->getUnprocessedEmails($limit)) {
                 try {
                     $current_user = framework\Context::getUser();
                     foreach ($emails as $email) {
-                        $user = $this->getOrCreateUserFromEmailString($email->from);
+                        $user = $this->getOrCreateUserFromEmailString((string)$email->getFrom());
 
                         if ($user instanceof User) {
                             if (framework\Context::isCLI() || framework\Context::getUser()->getID() != $user->getID())
@@ -1204,7 +1108,8 @@ EOT;
                             }
 
                             // Parse the subject, and obtain the issues.
-                            $parsed_commit = Issue::getIssuesFromTextByRegex(mb_decode_mimeheader($email->subject));
+                            $subject = (string)$email->getSubject();
+                            $parsed_commit = Issue::getIssuesFromTextByRegex($subject);
                             $issues = $parsed_commit["issues"];
 
                             // If any issues were found, add new comment to each issue.
@@ -1229,7 +1134,7 @@ EOT;
                                 if ($user->canReportIssues($account->getProject())) {
                                     $issue = new Issue();
                                     $issue->setProject($account->getProject());
-                                    $issue->setTitle(mb_decode_mimeheader($email->subject));
+                                    $issue->setTitle($subject);
                                     $issue->setDescriptionSyntax(FrameworkSettings::SYNTAX_MD);
                                     $issue->setDescription($data);
                                     $issue->setPostedBy($user);

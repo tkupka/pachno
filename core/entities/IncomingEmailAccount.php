@@ -5,6 +5,10 @@
     use Exception;
     use pachno\core\entities\common\IdentifiableScoped;
     use pachno\core\framework\Context;
+    use Webklex\PHPIMAP\Client;
+    use Webklex\PHPIMAP\ClientManager;
+    use Webklex\PHPIMAP\Folder;
+    use Webklex\PHPIMAP\IMAP;
 
     /**
      * @Table(name="\pachno\core\entities\tables\IncomingEmailAccounts")
@@ -76,7 +80,9 @@
          */
         protected $_password;
 
-        protected $_connection;
+        protected $_connection = null;
+
+        protected $_imap_folder = null;
 
         /**
          * @var Project
@@ -202,11 +208,14 @@
          */
         public function disconnect()
         {
-            if (!$this->doesKeepEmails()) {
-                imap_expunge($this->_connection);
+            if ($this->_connection instanceof Client) {
+                if (!$this->doesKeepEmails()) {
+                    $this->_connection->expunge();
+                }
+                $this->_connection->disconnect();
             }
-            imap_close($this->_connection);
             $this->_connection = null;
+            $this->_imap_folder = null;
         }
 
         public function doesKeepEmails()
@@ -215,9 +224,9 @@
         }
 
         /**
-         * Returns the imap connection resource
+         * Returns the IMAP client
          *
-         * @return resource
+         * @return Client|null
          */
         public function getConnection()
         {
@@ -229,15 +238,15 @@
          *
          * @return array
          */
-        public function getUnprocessedEmails()
+        public function getUnprocessedEmails($limit = null)
         {
             $this->connect();
-            $uids = imap_search($this->_connection, 'UNSEEN');
-            if ($uids) {
-                return imap_fetch_overview($this->_connection, join(",", $uids), 0);
-            } else {
-                return [];
+            $query = $this->_imap_folder->messages()->whereUnseen();
+            if ($limit !== null) {
+                $query->limit((int)$limit);
             }
+
+            return $query->get()->all();
         }
 
         /**
@@ -245,16 +254,55 @@
          */
         public function connect()
         {
-            if ($this->_connection === null) {
-                $options = [];
-                if ($this->usesPlaintextAuthentication())
-                    $options['DISABLE_AUTHENTICATOR'] = 'GSSAPI';
-
-                $this->_connection = imap_open($this->getConnectionString(), $this->getUsername(), $this->getPassword(), 0, 0, $options);
+            if ($this->_connection instanceof Client && $this->_imap_folder instanceof Folder) {
+                return;
             }
-            if (!is_resource($this->_connection)) {
-                $error = imap_last_error();
-                $error = ($error === false) ? Context::getI18n()->__('No error message provided') : $error;
+
+            if (!$this->isImap()) {
+                throw new Exception(Context::getI18n()->__('POP3 incoming email accounts require the PHP IMAP extension and are not supported on PHP 8.5. Please use an IMAP account instead.'));
+            }
+
+            $connection = null;
+            try {
+                $manager = new ClientManager([
+                    'default' => 'pachno',
+                    'accounts' => [
+                        'pachno' => [
+                            'host' => $this->getServer(),
+                            'port' => (int)$this->getPort(),
+                            'protocol' => 'imap',
+                            'encryption' => $this->usesSSL() ? 'ssl' : 'notls',
+                            'validate_cert' => !$this->doesIgnoreCertificateValidation(),
+                            'username' => $this->getUsername(),
+                            'password' => $this->getPassword(),
+                            'authentication' => null,
+                            'timeout' => 30,
+                            'options' => [
+                                'fetch' => IMAP::FT_UID,
+                                'sequence' => IMAP::ST_UID,
+                            ],
+                        ],
+                    ],
+                ]);
+                $connection = $manager->account('pachno');
+                $connection->connect();
+
+                $folder_name = $this->getFoldername() ?: 'INBOX';
+                $folder = $connection->getFolder($folder_name);
+                if (!$folder instanceof Folder) {
+                    throw new Exception("Folder '$folder_name' was not found");
+                }
+
+                $this->_connection = $connection;
+                $this->_imap_folder = $folder;
+            } catch (\Throwable $e) {
+                if ($connection instanceof Client) {
+                    try {
+                        $connection->disconnect();
+                    } catch (\Throwable $ignored) {
+                    }
+                }
+                $error = $e->getMessage();
                 throw new Exception(Context::getI18n()->__('Could not connect to the specified email server(%connection_string): %error_message', ['%connection_string' => $this->getConnectionString(), '%error_message' => $error]));
             }
         }
@@ -351,10 +399,10 @@
          */
         public function getMessage($email)
         {
-            $message = new IncomingEmailMessage($this->_connection, $email->msgno);
-            $is_structure = $message->fetch();
-            if ($is_structure && !$this->doesKeepEmails()) {
-                imap_delete($this->_connection, $email->msgno);
+            $message = new IncomingEmailMessage($email);
+            $message->fetch();
+            if (!$this->doesKeepEmails()) {
+                $email->delete(false);
             }
 
             return $message;
@@ -368,9 +416,8 @@
         public function getUnreadCount()
         {
             $this->connect();
-            $result = imap_search($this->_connection, "UNSEEN");
 
-            return ($result !== false) ? count($result) : 0;
+            return $this->_imap_folder->messages()->whereUnseen()->count();
         }
 
         /**
