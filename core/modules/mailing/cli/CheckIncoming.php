@@ -32,6 +32,10 @@
             if (count($accounts)) {
                 $this->cliEcho("\n");
                 foreach ($accounts as $account) {
+                    $server = $account->getServer();
+                    $this->cliEcho("Email server: [". $server . "]\n");
+                    $connectionString = $account->getConnectionString();
+                    $this->cliEcho("Connection string: [". $connectionString . "]\n");
                     $account->connect();
                     $unread_count = $account->getUnreadCount();
                     $this->cliEcho("[" . $account->getProject()->getKey() . " (" . $account->getName() . ")] Processing ({$unread_count} unprocessed)\n");
