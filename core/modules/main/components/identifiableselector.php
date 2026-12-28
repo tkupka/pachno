@@ -15,6 +15,15 @@ use pachno\core\entities\User;
  * @var User $pachno_user
  */
 
+$allow_clear = $allow_clear ?? true;
+$include_teams = $include_teams ?? false;
+$include_users = $include_users ?? true;
+$include_clients = $include_clients ?? false;
+$trigger_class = $trigger_class ?? '';
+$base_id = $base_id ?? '';
+$header = $header ?? '';
+$clear_link_text = $clear_link_text ?? '';
+
 ?>
 <div class="dropdown-container">
     <div class="list-mode">
