@@ -25,7 +25,7 @@
 
         public function do_execute()
         {
-            $this->cliEcho("Checking for emails ... \n", 'white', 'bold');
+            $this->cliEcho(date('d/m/Y h:i:s a', time()) . " :: Checking for emails ... \n", 'white', 'bold');
             $limit = $this->getProvidedArgument('limit', 25);
             $accounts = $this->getModule()->getIncomingEmailAccounts();
 
